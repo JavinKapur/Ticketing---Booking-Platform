@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ORGANIZER
+}
+
+enum SeatStatus {
+  AVAILABLE
+  RESERVED
+  BOOKED
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum ScanResult {
+  ADMITTED
+  ALREADY_USED
+  INVALID
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(ATTENDEE)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  heldSeats    Seat[]
+  reservations Reservation[]
+  ticket       Ticket?       @relation("TicketHolder")
+  checkIns     Ticket[]      @relation("TicketCheckIns")
+  scans        ScanLog[]
+}
+
+model Seat {
+  id           Int           @id @default(autoincrement())
+  row          String        @db.VarChar(1)
+  number       Int
+  priceInPaise Int           @default(19900)
+  status       SeatStatus    @default(AVAILABLE)
+  reservedById String?       @db.Uuid
+  expiresAt    DateTime?     @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  reservedBy   User?         @relation(fields: [reservedById], references: [id])
+  reservations Reservation[]
+  ticket       Ticket?
+
+  @@unique([row, number])
+  @@index([status, expiresAt])
+}
+
+model Reservation {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @db.Uuid
+  seatId    Int
+  status    ReservationStatus @default(ACTIVE)
+  expiresAt DateTime          @db.Timestamptz(3)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(3)
+  user      User              @relation(fields: [userId], references: [id])
+  seat      Seat              @relation(fields: [seatId], references: [id])
+  payment   Payment?
+  ticket    Ticket?
+
+  @@index([userId, status])
+  @@index([seatId, status])
+}
+
+model Payment {
+  id                String        @id @default(uuid()) @db.Uuid
+  reservationId     String        @unique @db.Uuid
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  razorpayRefundId  String?       @unique
+  amountInPaise     Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  failureReason     String?
+  capturedAt        DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+  reservation       Reservation   @relation(fields: [reservationId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model Ticket {
+  id            String      @id @default(uuid()) @db.Uuid
+  qrToken       String      @unique @default(uuid()) @db.Uuid
+  userId        String      @unique @db.Uuid
+  seatId        Int         @unique
+  reservationId String      @unique @db.Uuid
+  checkedIn     Boolean     @default(false)
+  checkedInAt   DateTime?   @db.Timestamptz(3)
+  checkedInById String?     @db.Uuid
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  user          User        @relation("TicketHolder", fields: [userId], references: [id])
+  checkedInBy   User?       @relation("TicketCheckIns", fields: [checkedInById], references: [id])
+  seat          Seat        @relation(fields: [seatId], references: [id])
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  scans         ScanLog[]
+}
+
+model WebhookEvent {
+  eventId     String    @id
+  eventType   String
+  payload     Json
+  receivedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  processedAt DateTime? @db.Timestamptz(3)
+}
+
+model ScanLog {
+  id          String     @id @default(uuid()) @db.Uuid
+  ticketId    String?    @db.Uuid
+  scannedById String     @db.Uuid
+  result      ScanResult
+  scannedAt   DateTime   @default(now()) @db.Timestamptz(3)
+  ticket      Ticket?    @relation(fields: [ticketId], references: [id])
+  scannedBy   User       @relation(fields: [scannedById], references: [id])
+}

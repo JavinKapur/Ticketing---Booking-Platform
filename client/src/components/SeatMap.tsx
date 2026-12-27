@@ -1,0 +1,5 @@
+import type { Seat } from '../hooks/useSeats';
+export function SeatMap({ seats, selected, onSelect, busy = false }: { seats: Seat[]; selected?: number; onSelect: (seat: Seat) => void; busy?: boolean }) {
+  const cls = (seat: Seat) => seat.id === selected ? 'bg-ink text-white ring-2 ring-lime' : seat.mine ? 'bg-lime text-ink' : seat.status === 'AVAILABLE' ? 'bg-white text-ink hover:bg-lime' : seat.status === 'RESERVED' ? 'bg-amber-200 text-amber-950' : 'bg-ink text-white opacity-50';
+  return <div><div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs"><span>□ Available</span><span>◧ Held</span><span>■ Booked</span><span>● Your hold</span></div><div className="seat-grid" role="group" aria-label="Choose a seat">{seats.map(seat => <button key={seat.id} type="button" aria-label={`Row ${seat.row}, seat ${seat.number}: ${seat.mine ? 'your hold' : seat.status.toLowerCase()}`} aria-pressed={selected === seat.id} disabled={busy || seat.status === 'BOOKED' || seat.status === 'RESERVED' && !seat.mine} onClick={() => onSelect(seat)} className={`seat ${cls(seat)}`}>{seat.row}{seat.number}</button>)}</div></div>;
+}

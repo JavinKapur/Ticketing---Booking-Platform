@@ -1,0 +1,2 @@
+import { useEffect, useState } from 'react';
+export function useColdStart() { const [visible, setVisible] = useState(false); useEffect(() => { const show = () => setVisible(true); const hide = () => setVisible(false); window.addEventListener('summit:cold-start', show); window.addEventListener('summit:cold-start-resolved', hide); return () => { window.removeEventListener('summit:cold-start', show); window.removeEventListener('summit:cold-start-resolved', hide); }; }, []); return { visible, dismiss: () => setVisible(false) }; }

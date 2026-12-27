@@ -1,0 +1,1 @@
+export function ColdStartBanner({ visible, dismiss }: { visible: boolean; dismiss: () => void }) { return visible ? <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-xl">Server is waking up, this can take a minute <button className="ml-3 underline" onClick={dismiss}>Dismiss</button></div> : null; }
