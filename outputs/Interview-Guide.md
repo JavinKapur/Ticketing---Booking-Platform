@@ -97,13 +97,12 @@ All API errors use `{ "error": { "code": "...", "message": "..." } }`.
 
 ## 8. How to run and demonstrate
 
-1. Start local PostgreSQL with `docker compose up -d postgres`.
-2. Copy both `.env.example` files to `.env`. Set a random 32+ character JWT secret and Razorpay Test Mode credentials.
-3. In `server/`, run `npm ci`, `npm run db:generate`, `npm run db:migrate`, and `npm run db:seed`.
-4. In one terminal run `npm run dev` from `server/`; in another run `npm ci` and `npm run dev` from `client/`.
-5. Create an attendee, reserve an available seat, finish a Razorpay test payment, and show the QR in My Tickets.
-6. Sign in with the organizer seed account, search the attendee table, scan the QR, then scan it again to show duplicate prevention.
-7. To demonstrate missed webhook recovery, use test data and reconciliation; do not manually alter production rows.
+1. Copy both `.env.example` files to `.env`. Set the Neon `DATABASE_URL` and a separate `TEST_DATABASE_URL`, a random 32+ character JWT secret, and Razorpay Test Mode credentials.
+2. In `server/`, run `npm ci`, `npm run db:generate`, `npm run db:migrate`, and `npm run db:seed`.
+3. In one terminal run `npm run dev` from `server/`; in another run `npm ci` and `npm run dev` from `client/`.
+4. Create an attendee, reserve an available seat, finish a Razorpay test payment, and show the QR in My Tickets.
+5. Sign in with the organizer seed account, search the attendee table, scan the QR, then scan it again to show duplicate prevention.
+6. To demonstrate missed webhook recovery, use test data and reconciliation; do not manually alter production rows.
 
 The organizer and attendee demo credentials come from `SEED_*` in `server/.env.example`. Change them before deployment.
 
@@ -154,3 +153,4 @@ The organizer and attendee demo credentials come from `SEED_*` in `server/.env.e
 The implementation includes the SDD's authentication, event/seats, reservations, payments, webhooks, tickets, organizer reports and check-in, lazy expiry, reconciliation, refund retries, and frontend routes. PostgreSQL integration tests cover T1–T13 across `platform.integration.test.ts` and `payment.integration.test.ts`: reservation races, cron-off expiry, payment confirmation/recovery/refund, signature and amount rejection, duplicate scans, and role enforcement.
 
 Both applications pass TypeScript checks and production builds. Prisma validates the schema. All 14 integration tests pass against the dedicated Neon `summit_ticketing_test` database.
+
