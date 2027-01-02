@@ -65,9 +65,13 @@ The Neon test database for this project is already migrated and seeded. The suit
 
 ## Deployment
 
-- Deploy the API as a Render web service and the client as a static site. Set the server environment variables from `.env.example` and set the client `VITE_API_URL` to the deployed API's `/api` URL.
+- **Live website:** [https://ticketing-booking-platform.vercel.app/](https://ticketing-booking-platform.vercel.app/)
+- **API service:** [https://ticketbooking-conb.onrender.com](https://ticketbooking-conb.onrender.com)
+- **Razorpay webhook endpoint:** [https://ticketbooking-conb.onrender.com/api/webhooks/razorpay](https://ticketbooking-conb.onrender.com/api/webhooks/razorpay). Configure this URL in Razorpay and enable `payment.captured`, `order.paid`, and `payment.failed`.
+- The API is hosted on Render's free service and may need to wake up after inactivity. **The ticket page can take about 30–40 seconds to load** while the service starts. If it is still loading, wait briefly and refresh once.
+- The client is a Vercel deployment. Keep the server `CLIENT_URL` set to the live Vercel origin and the client `VITE_API_URL` set to the API's `/api` URL.
 - Add a client rewrite from `/*` to `/index.html` for React Router routes.
-- Set `CLIENT_URL` to the exact deployed client origin. Use HTTPS, especially for camera check-in.
+- Use HTTPS, especially for camera check-in.
 - Run `npm run db:migrate` as the deployment migration step. Production must use `prisma migrate deploy`, never `prisma db push`.
 - Choose a PostgreSQL plan with enough connection capacity and retention. Wake a sleeping service before booking/check-in. Lazy expiry and reconciliation help recover when a free service sleeps, but scheduled jobs do not run while it is stopped.
 - Use a production-only JWT secret and Razorpay Test Mode until the whole flow has been verified. This project is configured for test payments and is not ready for live payments.
@@ -102,8 +106,9 @@ They come from `SEED_*` in `server/.env` and are for local demos only. Change th
 
 ## Deployment status
 
-Not deployed yet. A deployed URL requires the project owner to provide or configure the Render service, PostgreSQL database, Razorpay Test Mode keys and webhook endpoint. Add the final static-site and API URLs here after deployment.
+The application is live at the URLs listed above. The API may take 30–40 seconds to wake after inactivity, which can delay loading tickets.
 
 ## Project walkthrough
 
 See [Interview Guide](outputs/Interview-Guide.md) for the architecture, important flows, concurrency reasoning, limitations, and practice interview questions.
+
